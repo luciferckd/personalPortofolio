@@ -1,159 +1,118 @@
+﻿const filters = document.querySelector("[data-filters]");
+const filterButtons = Array.from(filters.querySelectorAll("[data-filter]"));
+const projects = document.querySelectorAll(".project[data-category]");
+const filterStatus = document.querySelector("[data-filter-status]");
 
+filters.hidden = false;
 
+filters.addEventListener("click", (event) => {
+  const selected = event.target.closest("[data-filter]");
+  if (!selected || selected.getAttribute("aria-pressed") === "true") return;
 
-
-// element toggle function
-const elementToggleFunc = function (elem) { elem.classList.toggle("active"); }
-
-
-
-// sidebar variables
-const sidebar = document.querySelector("[data-sidebar]");
-const sidebarBtn = document.querySelector("[data-sidebar-btn]");
-
-// sidebar toggle functionality for mobile
-sidebarBtn.addEventListener("click", function () { elementToggleFunc(sidebar); });
-
-
-
-// testimonials variables
-const testimonialsItem = document.querySelectorAll("[data-testimonials-item]");
-const modalContainer = document.querySelector("[data-modal-container]");
-const modalCloseBtn = document.querySelector("[data-modal-close-btn]");
-const overlay = document.querySelector("[data-overlay]");
-
-// modal variable
-const modalImg = document.querySelector("[data-modal-img]");
-const modalTitle = document.querySelector("[data-modal-title]");
-const modalText = document.querySelector("[data-modal-text]");
-
-// modal toggle function
-const testimonialsModalFunc = function () {
-  modalContainer.classList.toggle("active");
-  overlay.classList.toggle("active");
-}
-
-// add click event to all modal items
-for (let i = 0; i < testimonialsItem.length; i++) {
-
-  testimonialsItem[i].addEventListener("click", function () {
-
-    modalImg.src = this.querySelector("[data-testimonials-avatar]").src;
-    modalImg.alt = this.querySelector("[data-testimonials-avatar]").alt;
-    modalTitle.innerHTML = this.querySelector("[data-testimonials-title]").innerHTML;
-    modalText.innerHTML = this.querySelector("[data-testimonials-text]").innerHTML;
-
-    testimonialsModalFunc();
-
-  });
-
-}
-
-// add click event to modal close button
-modalCloseBtn.addEventListener("click", testimonialsModalFunc);
-overlay.addEventListener("click", testimonialsModalFunc);
-
-
-
-// custom select variables
-const select = document.querySelector("[data-select]");
-const selectItems = document.querySelectorAll("[data-select-item]");
-const selectValue = document.querySelector("[data-selecct-value]");
-const filterBtn = document.querySelectorAll("[data-filter-btn]");
-
-select.addEventListener("click", function () { elementToggleFunc(this); });
-
-// add event in all select items
-for (let i = 0; i < selectItems.length; i++) {
-  selectItems[i].addEventListener("click", function () {
-
-    let selectedValue = this.innerText.toLowerCase();
-    selectValue.innerText = this.innerText;
-    elementToggleFunc(select);
-    filterFunc(selectedValue);
-
-  });
-}
-
-// filter variables
-const filterItems = document.querySelectorAll("[data-filter-item]");
-
-const filterFunc = function (selectedValue) {
-
-  for (let i = 0; i < filterItems.length; i++) {
-
-    if (selectedValue === "all") {
-      filterItems[i].classList.add("active");
-    } else if (selectedValue === filterItems[i].dataset.category) {
-      filterItems[i].classList.add("active");
-    } else {
-      filterItems[i].classList.remove("active");
-    }
-
+  const category = selected.dataset.filter;
+  for (const button of filterButtons) {
+    button.setAttribute("aria-pressed", String(button === selected));
   }
 
-}
+  let visibleCount = 0;
+  for (const project of projects) {
+    const show = category === "all" || project.dataset.category === category;
+    project.hidden = !show;
+    visibleCount += Number(show);
+  }
 
-// add event in all filter button items for large screen
-let lastClickedBtn = filterBtn[0];
+  filterStatus.textContent = visibleCount === 1
+    ? "Showing 1 project."
+    : `Showing ${visibleCount} projects.`;
+});
 
-for (let i = 0; i < filterBtn.length; i++) {
+const emailLink = document.querySelector("#email-link");
+const copyButton = document.querySelector("[data-copy-email]");
+const copyStatus = document.querySelector("[data-copy-status]");
 
-  filterBtn[i].addEventListener("click", function () {
-
-    let selectedValue = this.innerText.toLowerCase();
-    selectValue.innerText = this.innerText;
-    filterFunc(selectedValue);
-
-    lastClickedBtn.classList.remove("active");
-    this.classList.add("active");
-    lastClickedBtn = this;
-
-  });
-
-}
-
-
-
-// contact form variables
-const form = document.querySelector("[data-form]");
-const formInputs = document.querySelectorAll("[data-form-input]");
-const formBtn = document.querySelector("[data-form-btn]");
-
-// add event to all form input field
-for (let i = 0; i < formInputs.length; i++) {
-  formInputs[i].addEventListener("input", function () {
-
-    // check form validation
-    if (form.checkValidity()) {
-      formBtn.removeAttribute("disabled");
-    } else {
-      formBtn.setAttribute("disabled", "");
+if (navigator.clipboard?.writeText) {
+  copyButton.hidden = false;
+  copyButton.addEventListener("click", async () => {
+    const address = emailLink.getAttribute("href").slice("mailto:".length);
+    try {
+      await navigator.clipboard.writeText(address);
+      copyStatus.textContent = "Email address copied.";
+    } catch {
+      copyStatus.textContent = address;
     }
-
   });
 }
 
+const profile = document.querySelector(".profile");
+const avatar = profile.querySelector(".profile-avatar");
+const avatarExpressions = Array.from(avatar.querySelectorAll(".avatar-expression"));
+const radarToggle = document.querySelector("[data-radar-toggle]");
+const toolkit = document.querySelector(".tech-strip");
+const motionPreference = window.matchMedia("(prefers-reduced-motion: no-preference)");
+const profileMotion = window.matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)");
 
+profile.setAttribute("data-radar-motion", "");
+radarToggle.hidden = !motionPreference.matches;
 
-// page navigation variables
-const navigationLinks = document.querySelectorAll("[data-nav-link]");
-const pages = document.querySelectorAll("[data-page]");
+const toolkitList = toolkit.querySelector(".toolkit-list");
+const repeatedToolkit = toolkitList.cloneNode(true);
+repeatedToolkit.setAttribute("aria-hidden", "true");
+toolkitList.after(repeatedToolkit);
+toolkit.setAttribute("data-toolkit-motion", "");
 
-// add event to all nav link
-for (let i = 0; i < navigationLinks.length; i++) {
-  navigationLinks[i].addEventListener("click", function () {
+let activeExpression;
 
-    for (let i = 0; i < pages.length; i++) {
-      if (this.innerHTML.toLowerCase() === pages[i].dataset.page) {
-        pages[i].classList.add("active");
-        navigationLinks[i].classList.add("active");
-        window.scrollTo(0, 0);
-      } else {
-        pages[i].classList.remove("active");
-        navigationLinks[i].classList.remove("active");
-      }
+function reactToRadarPing(event) {
+  if (event.animationName !== "radar-ping") return;
+
+  const loadedExpressions = avatarExpressions.filter((image) => image.complete && image.naturalWidth > 0);
+  if (!loadedExpressions.length) return;
+
+  const nextIndex = (loadedExpressions.indexOf(activeExpression) + 1) % loadedExpressions.length;
+  activeExpression?.classList.remove("is-current");
+  activeExpression = loadedExpressions[nextIndex];
+  activeExpression.classList.add("is-current");
+  profile.setAttribute("data-expression-ready", "");
+}
+
+profile.addEventListener("animationstart", reactToRadarPing);
+profile.addEventListener("animationiteration", reactToRadarPing);
+
+motionPreference.addEventListener("change", (event) => {
+  radarToggle.hidden = !event.matches;
+});
+
+radarToggle.addEventListener("click", () => {
+  const paused = profile.toggleAttribute("data-radar-paused");
+  radarToggle.setAttribute("aria-label", paused ? "Resume radar animation" : "Pause radar animation");
+});
+
+profile.addEventListener("pointermove", (event) => {
+  if (!profileMotion.matches || event.pointerType === "touch") return;
+
+  const bounds = profile.getBoundingClientRect();
+  const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+  const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+  profile.style.setProperty("--profile-shift-x", `${x * 24}px`);
+  profile.style.setProperty("--profile-shift-y", `${y * 20}px`);
+});
+
+profile.addEventListener("pointerleave", () => {
+  profile.style.removeProperty("--profile-shift-x");
+  profile.style.removeProperty("--profile-shift-y");
+});
+
+if ("IntersectionObserver" in window && motionPreference.matches) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+
+      entry.target.classList.add("is-revealing");
+      observer.unobserve(entry.target);
     }
+  }, { threshold: 0.15 });
 
-  });
+  for (const element of document.querySelectorAll("[data-reveal]")) {
+    observer.observe(element);
+  }
 }
